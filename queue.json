@@ -217,8 +217,11 @@
       ],
       "caption": "Correct movement is a range, not a point.\nInside the range, differences are style.\nOutside it, there is a cost.",
       "scheduledFor": "2026-11-14T18:00:00Z",
-      "status": "approved",
-      "slate": "weeks/2026-11-08/slate.json#ig-sat"
+      "status": "published",
+      "slate": "weeks/2026-11-08/slate.json#ig-sat",
+      "publishedAt": "2026-11-14T20:02:37.661Z",
+      "permalink": "https://www.instagram.com/p/DfvBKmMGLpZ/",
+      "mediaId": "18653009959001186"
     }
   ]
 }
