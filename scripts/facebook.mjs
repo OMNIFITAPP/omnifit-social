@@ -18,7 +18,9 @@ async function main(){
   check(lstatSync('facebook').isDirectory() && lstatSync(file).isFile(),'regular files only');
   const bytes=readFileSync(file), hash=createHash('sha256').update(bytes).digest('hex');
   const data=JSON.parse(bytes);
-  check(Object.keys(data).sort().join()==='images,message,page,status','unexpected format');
+  const at=data.scheduledFor;
+  if(at!==undefined) check(typeof at==='string' && Number.isFinite(Date.parse(at)) && new Date(at).toISOString()===at && Date.parse(at)>Date.now()+660000,'schedule invalid or too soon');
+  check(Object.keys(data).sort().join()===(at?'images,message,page,scheduledFor,status':'images,message,page,status'),'unexpected format');
   const {images,message}=data;
   check(data.status==='approved' && data.page===page && typeof message==='string' && message.trim(),'approval or target missing');
   check(Array.isArray(images) && images.length<=10 && new Set(images).size===images.length,'invalid image count');
@@ -43,6 +45,12 @@ async function main(){
   const recent=await request(page+'/published_posts',p.access_token,{fields:'message',limit:100});
   check(Array.isArray(recent.data) && !recent.data.some(x=>x.message?.trim()===message.trim()),'duplicate or unreadable history');
   const form={message};
+  if(at){
+    const upcoming=await request(page+'/scheduled_posts',p.access_token,{fields:'message',limit:100});
+    check(Array.isArray(upcoming.data) && !upcoming.data.some(x=>x.message?.trim()===message.trim()),'duplicate or unreadable schedule');
+    form.published='false';
+    form.scheduled_publish_time=String(Date.parse(at)/1000);
+  }
   for(const [i,buf] of photos.entries()){
     const f=new FormData();f.set('published','false');f.set('source',new Blob([buf],{type:images[i].endsWith('.png')?'image/png':'image/jpeg'}),images[i]);
     const r=await fetch('https://graph.facebook.com/v23.0/'+page+'/photos',{method:'POST',headers:{Authorization:'Bearer '+p.access_token},body:f,redirect:'error',signal:AbortSignal.timeout(45000)});
@@ -53,5 +61,9 @@ async function main(){
   const result=await request(page+'/feed',p.access_token,form,true);
   check(/^[0-9_]+$/.test(result.id||''),'unknown result');
   console.log('FB post ID',result.id);
+  const saved=await request(result.id,p.access_token,{fields:at?'scheduled_publish_time,is_published':'is_published,permalink_url'});
+  if(at) check(!saved.is_published && Number(saved.scheduled_publish_time)===Date.parse(at)/1000,'check scheduled time manually');
+  else check(saved.is_published===true,'check publication manually');
+  console.log('FB verified',at||result.id); if(!at && saved.permalink_url?.startsWith('https://www.facebook.com/')) console.log('FB link',saved.permalink_url.split('?')[0]);
 }
 main().catch(()=>{console.log('Stopped. Check the Page before any retry.');process.exitCode=1});
