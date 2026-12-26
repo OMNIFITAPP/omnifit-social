@@ -230,8 +230,11 @@
       "assets": [
         "https://omnifitapp.github.io/omnifit-social/2026-12-26-descent/today.png"
       ],
-      "status": "approved",
-      "scheduledFor": "2026-12-26T16:56:00.000Z"
+      "status": "published",
+      "scheduledFor": "2026-12-26T16:56:00.000Z",
+      "publishedAt": "2026-12-26T16:58:23.582Z",
+      "permalink": "https://www.instagram.com/p/Dha1esxncQF/",
+      "mediaId": "18120197720336822"
     },
     {
       "id": "2026-12-27-pushups",
