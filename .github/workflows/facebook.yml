@@ -1,0 +1,34 @@
+name: Facebook Page approved post
+on:
+  workflow_dispatch:
+    inputs:
+      post:
+        description: Approved JSON filename without extension in facebook/
+        required: true
+        type: string
+      confirmation:
+        description: Leave blank for preview. To publish enter the reviewed bundle SHA256.
+        required: false
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: facebook-omni
+  cancel-in-progress: false
+jobs:
+  facebook:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify approved content and linked account
+        env:
+          FB_ACCESS_TOKEN: ${{ secrets.FB_ACCESS_TOKEN }}
+          POST: ${{ inputs.post }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          ENABLED: ${{ vars.FB_PUBLISH_ENABLED }}
+        run: node scripts/facebook.mjs
