@@ -246,8 +246,11 @@
         "https://omnifitapp.github.io/omnifit-social/2026-12-27-pushups/03.png",
         "https://omnifitapp.github.io/omnifit-social/2026-12-27-pushups/04.png"
       ],
-      "status": "approved",
-      "scheduledFor": "2026-12-27T07:00:00.000Z"
+      "status": "published",
+      "scheduledFor": "2026-12-27T07:00:00.000Z",
+      "publishedAt": "2026-12-27T07:39:30.634Z",
+      "permalink": "https://www.instagram.com/p/DhcaUJSnljr/",
+      "mediaId": "18117706325240994"
     }
   ]
 }
